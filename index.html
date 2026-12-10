@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo Invisible · Navidad en familia</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2419">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#0e2419; --verde2:#163626; --crema:#f6efe2; --rojo:#c0352f; --rojo2:#9e2621;
+    --oro:#d9b25f; --tenue:rgba(246,239,226,.66); --linea:rgba(217,178,95,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"DM Sans",system-ui,sans-serif;color:var(--crema);
+    background:radial-gradient(ellipse at 50% -10%,#23503a 0%,var(--verde2) 35%,var(--verde) 75%) fixed;
+    min-height:100%;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #nieve{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .guirnalda{position:fixed;top:0;left:0;right:0;height:10px;z-index:2;
+    background:repeating-linear-gradient(90deg,var(--rojo) 0 24px,var(--oro) 24px 30px,#2f6b4a 30px 54px,var(--oro) 54px 60px)}
+  main{position:relative;z-index:1;width:100%;max-width:460px;padding:56px 22px 40px;flex:1;display:flex;flex-direction:column}
+  header{text-align:center;margin-bottom:28px}
+  .sello{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--oro);
+    border:1px solid var(--linea);border-radius:99px;padding:6px 14px;margin-bottom:18px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(34px,9vw,44px);line-height:1.02}
+  h1 em{font-style:italic;color:var(--oro);font-weight:500}
+  .cuenta{margin-top:12px;color:var(--tenue);font-size:14px}
+  .tarjeta{background:rgba(246,239,226,.05);border:1px solid var(--linea);border-radius:22px;padding:24px 20px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .tarjeta h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:22px;margin-bottom:6px}
+  .ayuda{color:var(--tenue);font-size:14px;line-height:1.45;margin-bottom:18px}
+  .nombres{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nombre{position:relative;font:inherit;font-size:16px;font-weight:500;color:var(--crema);background:rgba(246,239,226,.06);
+    border:1px solid rgba(246,239,226,.14);border-radius:14px;padding:14px 10px;cursor:pointer;transition:.15s}
+  .nombre:hover,.nombre:focus-visible{border-color:var(--oro);background:rgba(217,178,95,.12);outline:none}
+  .nombre .ok{position:absolute;top:6px;right:9px;font-size:11px;color:var(--oro)}
+  .leyenda{margin-top:14px;font-size:12px;color:var(--tenue);text-align:center}
+  label.campo{display:block;font-size:13px;color:var(--tenue);margin:14px 0 8px}
+  .pin{width:100%;font:inherit;font-size:28px;letter-spacing:.6em;text-indent:.6em;text-align:center;
+    color:var(--crema);background:rgba(0,0,0,.22);border:1px solid rgba(246,239,226,.2);border-radius:14px;padding:12px}
+  .pin:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 3px rgba(217,178,95,.2)}
+  .btn{display:block;width:100%;font:inherit;font-weight:700;font-size:16px;border:none;border-radius:14px;padding:15px;cursor:pointer;margin-top:18px;
+    color:#fff;background:linear-gradient(180deg,var(--rojo),var(--rojo2));box-shadow:0 8px 20px rgba(158,38,33,.35);transition:.15s}
+  .btn:active{transform:translateY(1px)} .btn:disabled{opacity:.6;cursor:wait}
+  .btn.oro{background:linear-gradient(180deg,#e2bf6f,#c79c45);color:#2a1d05;box-shadow:0 8px 20px rgba(199,156,69,.3)}
+  .btn.sec{background:transparent;color:var(--tenue);box-shadow:none;border:1px solid rgba(246,239,226,.16);font-weight:500;margin-top:10px}
+  .error{color:#ffb4a8;font-size:14px;text-align:center;margin-top:12px;min-height:20px;line-height:1.4}
+  .cargando{color:var(--tenue);text-align:center;padding:10px 0;font-size:14px}
+  .sacudir{animation:sacudir .35s} @keyframes sacudir{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .oculto{display:none!important}
+  .escena{text-align:center}
+  .regalo{position:relative;width:180px;height:170px;margin:34px auto 18px;cursor:pointer;border:none;background:none}
+  .caja{position:absolute;bottom:0;left:15px;width:150px;height:110px;border-radius:8px;
+    background:linear-gradient(90deg,transparent 64px,var(--oro) 64px 86px,transparent 86px),linear-gradient(180deg,var(--rojo),var(--rojo2))}
+  .tapa{position:absolute;bottom:104px;left:5px;width:170px;height:34px;border-radius:8px;transform-origin:20% 100%;
+    background:linear-gradient(90deg,transparent 74px,var(--oro) 74px 96px,transparent 96px),linear-gradient(180deg,#d8443d,var(--rojo));
+    box-shadow:0 6px 10px rgba(0,0,0,.2);transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+  .mono{position:absolute;bottom:134px;left:50%;width:60px;height:34px;transform:translateX(-50%)}
+  .mono:before,.mono:after{content:"";position:absolute;top:4px;width:28px;height:24px;border:7px solid var(--oro);border-radius:50% 50% 10% 50%}
+  .mono:before{left:-2px;transform:rotate(-20deg)} .mono:after{right:-2px;transform:scaleX(-1) rotate(-20deg)}
+  .regalo .tapa,.regalo .mono{animation:latido 2.4s ease-in-out infinite}
+  @keyframes latido{0%,100%{translate:0 0}50%{translate:0 -5px}}
+  .regalo.abierto .tapa{transform:rotate(-16deg) translate(-34px,-6px);animation:none}
+  .regalo.abierto .mono{opacity:0;transition:.2s}
+  .toca{color:var(--tenue);font-size:14px;line-height:1.45}
+  .revelado{opacity:0;transform:translateY(10px) scale(.96);transition:.5s .35s}
+  .revelado.ver{opacity:1;transform:none}
+  .le{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--oro)}
+  .quien{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:clamp(48px,15vw,64px);line-height:1.05;margin:6px 0 10px}
+  .nota{color:var(--tenue);font-size:14px;line-height:1.45}
+  .vinc{margin-top:14px;font-size:12px;color:var(--tenue)}
+  footer{position:relative;z-index:1;color:rgba(246,239,226,.4);font-size:12px;text-align:center;padding:0 20px 24px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<div class="guirnalda" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <div class="sello">🎄 Navidad en familia</div>
+    <h1>Amigo<br><em>Invisible</em></h1>
+    <p class="cuenta" id="cuenta"></p>
+  </header>
+
+  <!-- 1 · nombre -->
+  <section class="tarjeta" id="paso-nombre">
+    <h2>¿Quién sos?</h2>
+    <p class="ayuda">Tocá tu nombre. La primera vez vas a crear un PIN de 4 números para que nadie más pueda entrar con tu nombre.</p>
+    <div class="nombres" id="nombres"></div>
+    <p class="leyenda" id="leyenda"></p>
+  </section>
+
+  <!-- 2 · PIN -->
+  <section class="tarjeta oculto" id="paso-pin">
+    <h2 id="hola">Hola</h2>
+    <p class="cargando" id="pin-cargando">Un segundo… 🎄</p>
+    <form id="form-pin" class="oculto" autocomplete="off" novalidate>
+      <p class="ayuda" id="pin-ayuda"></p>
+      <label class="campo" for="pin1" id="pin1-label">PIN</label>
+      <input class="pin" id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">
+      <div id="bloque-repetir">
+        <label class="campo" for="pin2">Repetilo</label>
+        <input class="pin" id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn" type="submit" id="entrar">Ver mi amigo invisible</button>
+    </form>
+    <button class="btn sec" type="button" id="volver">Volver</button>
+  </section>
+
+  <!-- 3 · regalo -->
+  <section class="tarjeta escena oculto" id="paso-regalo">
+    <h2 id="para">Tu regalo</h2>
+    <button class="regalo" id="regalo" aria-label="Abrir el regalo">
+      <span class="caja"></span><span class="tapa"></span><span class="mono"></span>
+    </button>
+    <p class="toca" id="toca">Tocá el regalo para abrirlo<br>Fijate que nadie esté mirando 👀</p>
+    <div class="revelado oculto" id="revelado">
+      <div class="le">Le regalás a</div>
+      <div class="quien" id="quien"></div>
+      <p class="nota">Shhh… es secreto. Desde este celular podés volver a verlo cuando quieras, sin PIN.</p>
+      <button class="btn oro" type="button" id="descargar">⬇ Descargar imagen</button>
+    </div>
+    <button class="btn sec" type="button" id="cerrar">Cerrar el regalo</button>
+    <p class="vinc">🔒 Este dispositivo está vinculado a <span id="vinc"></span>.</p>
+  </section>
+</main>
+<footer>Hecho con cariño para la familia · Navidad 2026</footer>
+
+<script>
+/* ===== CONFIGURACIÓN: pegá acá la URL de tu Apps Script (termina en /exec) ===== */
+var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbw9bUd7u0yYIKzVtLCJjG3ELLk6WupVW_2NBIx_gYWDxlbxj6DINgR-7a0CHlmJfODc/exec";
+/* ============================================================================ */
+
+// ---- núcleo de cifrado liviano (compartido por el generador y la web) ----
+var SAL = "navidad-familia-2026";
+function norm(s){ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").trim().toLowerCase(); }
+function cyrb53(str, seed){
+  var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (var i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return [h1 >>> 0, h2 >>> 0];
+}
+function clave(nombre, codigo){ return norm(nombre) + "|" + String(codigo).replace(/\s+/g,"").toUpperCase() + "|" + SAL; }
+function chequeo(nombre, codigo){ var h = cyrb53(clave(nombre,codigo)+"#ok", 7); return h[0].toString(16)+h[1].toString(16); }
+function flujo(k, n){
+  var out = [];
+  for (var i = 0; out.length < n; i++) {
+    var h = cyrb53(k + ":" + i, 99);
+    for (var j = 0; j < 4; j++) out.push((h[0] >>> (8*j)) & 255, (h[1] >>> (8*j)) & 255);
+  }
+  return out.slice(0, n);
+}
+function aHex(b){ return b.map(function(x){ return (x<16?"0":"")+x.toString(16); }).join(""); }
+function deHex(h){ var o=[]; for (var i=0;i<h.length;i+=2) o.push(parseInt(h.substr(i,2),16)); return o; }
+function cifrar(texto, nombre, codigo){
+  var b = Array.from(new TextEncoder().encode(texto.padEnd(16, " ")));
+  var f = flujo(clave(nombre,codigo), b.length);
+  return aHex(b.map(function(x,i){ return x ^ f[i]; }));
+}
+function descifrar(hex, nombre, codigo){
+  var b = deHex(hex), f = flujo(clave(nombre,codigo), b.length);
+  return new TextDecoder().decode(new Uint8Array(b.map(function(x,i){ return x ^ f[i]; }))).trim();
+}
+// ---- fin núcleo ----
+
+var DATOS = {"Mirta":"4d54d446e2c6a0edfdf4988bd10dc22171","José":"0ce0aef87bbfb49c14b788604a563ca7","Maru":"a09624dcb43d8c7fe92d45b01484c45f","Ezequiel":"6e22a84faf12820ff0e28ddd98f45896","Pili":"bdb0a559999b5e66b0a78ddff148102a","Arturo":"56ce9d6bfb8815acab08bebe29fd4560a2","Leticia":"7849c7fdee05f7b9b3b73376af6d3b79","Lucho":"67688ab6d7e3ba8ea981c2a2fcc61049","Pablo":"eaa562ac10b4139bc225cb7f233fa2ae","Iñaki":"a0ff351e5362b7d9041a00e6fbedada3"};
+var NOMBRES = Object.keys(DATOS).sort(function(a,b){ return a.localeCompare(b, "es"); });
+var MEM = "amigo-invisible-2026-pin";
+var actual = null, token = null, modo = null, ocupado = false;
+
+function $(id){ return document.getElementById(id); }
+function mostrar(id){ ["paso-nombre","paso-pin","paso-regalo"].forEach(function(p){ $(p).classList.toggle("oculto", p!==id); }); window.scrollTo(0,0); }
+function leerMem(){ try { return JSON.parse(localStorage.getItem(MEM) || "null"); } catch(e){ return null; } }
+function guardarMem(v){ try { v ? localStorage.setItem(MEM, JSON.stringify(v)) : localStorage.removeItem(MEM); } catch(e){} }
+function valido(n, t){ try { return !!n && DATOS.hasOwnProperty(n) && !!t && descifrar(DATOS[n], n, t).length > 0 && NOMBRES.indexOf(descifrar(DATOS[n], n, t)) >= 0; } catch(e){ return false; } }
+
+function api(cuerpo){
+  // text/plain evita el preflight CORS de Apps Script
+  return fetch(URL_SCRIPT, { method: "POST", body: JSON.stringify(cuerpo) }).then(function(r){ return r.json(); });
+}
+
+// cuenta regresiva
+(function(){
+  var hoy = new Date(), nb = new Date(hoy.getFullYear(), 11, 24);
+  var d = Math.round((nb - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5);
+  $("cuenta").textContent = d > 1 ? "Faltan " + d + " días para Nochebuena" : d === 1 ? "¡Mañana es Nochebuena!" : d === 0 ? "¡Hoy es Nochebuena! 🎅" : "¡Feliz Navidad! 🎄";
+})();
+
+// nombres en orden alfabético
+var botones = {};
+NOMBRES.forEach(function(n){
+  var b = document.createElement("button");
+  b.className = "nombre"; b.type = "button"; b.textContent = n;
+  b.onclick = function(){ elegir(n); };
+  botones[n] = b; $("nombres").appendChild(b);
+});
+// marcar quién ya entró (si falla, no pasa nada)
+if (URL_SCRIPT.indexOf("http") === 0) {
+  fetch(URL_SCRIPT).then(function(r){ return r.json(); }).then(function(r){
+    if (!r || !r.registrados) return;
+    r.registrados.forEach(function(n){ if (botones[n]) { var s = document.createElement("span"); s.className = "ok"; s.textContent = "✓"; botones[n].appendChild(s); } });
+    if (r.registrados.length) $("leyenda").textContent = "✓ ya creó su PIN · " + r.registrados.length + " de " + NOMBRES.length;
+  }).catch(function(){});
+}
+
+function soloNumeros(el){ el.addEventListener("input", function(){ el.value = el.value.replace(/\D/g, "").slice(0, 4); }); }
+soloNumeros($("pin1")); soloNumeros($("pin2"));
+
+function error(msg){
+  $("error").textContent = msg;
+  var f = $("form-pin"); f.classList.remove("sacudir"); void f.offsetWidth; f.classList.add("sacudir");
+}
+
+function elegir(n){
+  actual = n; modo = null;
+  $("hola").textContent = "Hola, " + n + " 👋";
+  $("pin1").value = $("pin2").value = ""; $("error").textContent = "";
+  $("form-pin").classList.add("oculto"); $("pin-cargando").classList.remove("oculto");
+  $("pin-cargando").textContent = "Un segundo… 🎄";
+  mostrar("paso-pin");
+  if (URL_SCRIPT.indexOf("http") !== 0) { $("pin-cargando").textContent = "Falta configurar la URL del Apps Script."; return; }
+  api({ accion: "estado", n: n }).then(function(r){
+    if (actual !== n) return;
+    if (!r.ok) throw r;
+    modo = r.registrado ? "ingresar" : "crear";
+    $("pin-ayuda").innerHTML = modo === "crear"
+      ? "Es tu primera vez. <b>Creá un PIN de 4 números.</b> Solo lo vas a necesitar si entrás desde otro celular."
+      : "Ya creaste tu PIN antes. <b>Ingresalo</b> para ver tu regalo en este dispositivo.";
+    $("pin1-label").textContent = modo === "crear" ? "Tu PIN nuevo" : "Tu PIN";
+    $("bloque-repetir").classList.toggle("oculto", modo !== "crear");
+    $("pin-cargando").classList.add("oculto"); $("form-pin").classList.remove("oculto");
+    setTimeout(function(){ $("pin1").focus(); }, 50);
+  }).catch(function(){
+    $("pin-cargando").textContent = "No pudimos conectarnos. Revisá internet y volvé a intentar.";
+  });
+}
+
+$("form-pin").onsubmit = function(e){
+  e.preventDefault();
+  if (ocupado || !modo) return;
+  var p1 = $("pin1").value, p2 = $("pin2").value;
+  if (!/^\d{4}$/.test(p1)) return error("El PIN tiene que tener 4 números.");
+  if (modo === "crear" && p1 !== p2) return error("Los dos PIN no coinciden.");
+  ocupado = true; $("entrar").disabled = true; $("error").textContent = "";
+  var n = actual;
+  api({ accion: "entrar", n: n, pin: p1 }).then(function(r){
+    if (r.ok && valido(n, r.token)) {
+      token = r.token; guardarMem({ n: n, t: token }); prepararRegalo(); return;
+    }
+    if (r.error === "incorrecto") error("PIN incorrecto." + (r.quedan > 0 ? " Te quedan " + r.quedan + " intentos." : " Esperá 10 minutos."));
+    else if (r.error === "bloqueado") error("Demasiados intentos. Esperá 10 minutos y probá de nuevo.");
+    else error("Algo salió mal. Probá de nuevo.");
+    $("pin1").value = $("pin2").value = "";
+  }).catch(function(){ error("No pudimos conectarnos. Probá de nuevo."); })
+    .then(function(){ ocupado = false; $("entrar").disabled = false; });
+};
+
+$("volver").onclick = function(){ actual = modo = null; mostrar("paso-nombre"); };
+
+function prepararRegalo(){
+  $("para").textContent = actual + ", tu regalo"; $("vinc").textContent = actual;
+  $("regalo").classList.remove("abierto");
+  $("revelado").classList.add("oculto"); $("revelado").classList.remove("ver");
+  $("toca").classList.remove("oculto"); $("quien").textContent = "";
+  mostrar("paso-regalo");
+}
+$("regalo").onclick = function(){
+  if (this.classList.contains("abierto")) return;
+  $("quien").textContent = descifrar(DATOS[actual], actual, token);
+  this.classList.add("abierto"); $("toca").classList.add("oculto");
+  $("revelado").classList.remove("oculto");
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("revelado").classList.add("ver"); }); });
+};
+$("cerrar").onclick = prepararRegalo;
+
+// ===== imagen para guardar =====
+function dibujarImagen(de, para){
+  var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var x = cv.getContext("2d");
+  var g = x.createRadialGradient(W/2, -100, 50, W/2, 300, 1300);
+  g.addColorStop(0, "#2a5c42"); g.addColorStop(.45, "#163626"); g.addColorStop(1, "#0b1d14");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // guirnalda
+  var cols = ["#c0352f", "#d9b25f", "#2f6b4a", "#d9b25f"], ws = [48, 12, 48, 12], px = 0, i = 0;
+  while (px < W) { x.fillStyle = cols[i % 4]; x.fillRect(px, 0, ws[i % 4], 20); x.fillRect(px, H - 20, ws[i % 4], 20); px += ws[i % 4]; i++; }
+  // nieve fija
+  x.fillStyle = "rgba(246,239,226,.55)";
+  for (var k = 0; k < 90; k++) { var sx = (k * 397) % W, sy = (k * 733) % H, r = 1.5 + (k % 4); x.beginPath(); x.arc(sx, sy, r, 0, 6.283); x.fill(); }
+  // marco
+  x.strokeStyle = "rgba(217,178,95,.45)"; x.lineWidth = 3;
+  x.beginPath(); x.roundRect ? x.roundRect(80, 120, W - 160, H - 240, 40) : x.rect(80, 120, W - 160, H - 240); x.stroke();
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  var serif = '"Fraunces", Georgia, serif', sans = '"DM Sans", system-ui, sans-serif';
+  x.fillStyle = "#d9b25f"; x.font = "600 30px " + sans;
+  x.fillText("🎄  N A V I D A D   E N   F A M I L I A  🎄", W/2, 230);
+  x.fillStyle = "#f6efe2"; x.font = "700 92px " + serif; x.fillText("Amigo", W/2, 360);
+  x.fillStyle = "#d9b25f"; x.font = "italic 500 92px " + serif; x.fillText("Invisible", W/2, 455);
+  // regalo
+  var bx = W/2 - 95, by = 560;
+  x.fillStyle = "#c0352f"; x.fillRect(bx, by + 50, 190, 140);
+  x.fillStyle = "#d8443d"; x.fillRect(bx - 14, by + 8, 218, 46);
+  x.fillStyle = "#d9b25f"; x.fillRect(W/2 - 15, by + 8, 30, 182);
+  x.lineWidth = 12; x.strokeStyle = "#d9b25f";
+  x.beginPath(); x.ellipse(W/2 - 32, by - 12, 30, 20, -0.4, 0, 6.283); x.stroke();
+  x.beginPath(); x.ellipse(W/2 + 32, by - 12, 30, 20, 0.4, 0, 6.283); x.stroke();
+  x.fillStyle = "rgba(246,239,226,.8)"; x.font = "400 44px " + sans; x.fillText(de + ", le regalás a", W/2, 860);
+  x.fillStyle = "#f6efe2"; var t = 150; x.font = "700 " + t + "px " + serif;
+  while (x.measureText(para).width > W - 240 && t > 60) { t -= 6; x.font = "700 " + t + "px " + serif; }
+  x.fillText(para, W/2, 1020);
+  x.fillStyle = "#d9b25f"; x.font = "500 34px " + sans; x.fillText("🤫  Shhh… es secreto", W/2, 1130);
+  x.fillStyle = "rgba(246,239,226,.45)"; x.font = "400 28px " + sans; x.fillText("Navidad 2026", W/2, 1185);
+  return cv;
+}
+$("descargar").onclick = function(){
+  var de = actual, para = descifrar(DATOS[actual], actual, token);
+  var listo = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  listo.then(function(){
+    dibujarImagen(de, para).toBlob(function(blob){
+      var nombre = "amigo-invisible-" + de.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() + ".png";
+      var archivo = null;
+      try { archivo = new File([blob], nombre, { type: "image/png" }); } catch(e){}
+      var esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (esMovil && archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        navigator.share({ files: [archivo], title: "Mi amigo invisible" }).catch(function(){});
+        return;
+      }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    }, "image/png");
+  });
+};
+
+// ===== arranque =====
+if (/[?&]reset\b/.test(location.search)) { guardarMem(null); history.replaceState(null, "", location.pathname); }
+(function(){
+  var m = leerMem();
+  if (m && valido(m.n, m.t)) { actual = m.n; token = m.t; prepararRegalo(); }
+  else if (m) guardarMem(null);
+})();
+
+// nieve
+(function(){
+  var cv = $("nieve"), cx = cv.getContext("2d"), copos = [], W, H;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function tam(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  tam(); addEventListener("resize", tam);
+  for (var i = 0; i < 70; i++) copos.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2+.6, v: Math.random()*.6+.25, o: Math.random()*6 });
+  (function loop(t){
+    cx.clearRect(0,0,W,H); cx.fillStyle = "rgba(246,239,226,.7)";
+    copos.forEach(function(c){ c.y += c.v; c.x += Math.sin(t/1500 + c.o) * .3; if (c.y > H + 5) { c.y = -5; c.x = Math.random()*W; } cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 6.283); cx.fill(); });
+    requestAnimationFrame(loop);
+  })(0);
+})();
+</script>
+</body>
+</html>
