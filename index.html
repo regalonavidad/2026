@@ -127,6 +127,7 @@
       <div class="quien" id="quien"></div>
       <p class="nota">Shhh… es secreto. Desde este celular podés volver a verlo cuando quieras, sin PIN.</p>
       <button class="btn oro" type="button" id="descargar">⬇ Descargar imagen</button>
+      <button class="btn sec oculto" type="button" id="compartir">Compartir imagen</button>
     </div>
     <button class="btn sec" type="button" id="cerrar">Cerrar el regalo</button>
     <p class="vinc">🔒 Este dispositivo está vinculado a <span id="vinc"></span>.</p>
@@ -324,23 +325,25 @@ function dibujarImagen(de, para){
   x.fillStyle = "rgba(246,239,226,.45)"; x.font = "400 28px " + sans; x.fillText("Navidad 2026", W/2, 1185);
   return cv;
 }
-$("descargar").onclick = function(){
+function generar(cb){
   var de = actual, para = descifrar(DATOS[actual], actual, token);
+  var nombre = "amigo-invisible-" + de.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + ".png";
   var listo = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-  listo.then(function(){
-    dibujarImagen(de, para).toBlob(function(blob){
-      var nombre = "amigo-invisible-" + de.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() + ".png";
-      var archivo = null;
-      try { archivo = new File([blob], nombre, { type: "image/png" }); } catch(e){}
-      var esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (esMovil && archivo && navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        navigator.share({ files: [archivo], title: "Mi amigo invisible" }).catch(function(){});
-        return;
-      }
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-    }, "image/png");
+  listo.then(function(){ dibujarImagen(de, para).toBlob(function(blob){ cb(blob, nombre); }, "image/png"); });
+}
+// descarga directa (queda en Descargas / Galería)
+$("descargar").onclick = function(){
+  generar(function(blob, nombre){
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+  });
+};
+// compartir (opcional, solo si el celular lo permite)
+try { if (navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })) $("compartir").classList.remove("oculto"); } catch(e){}
+$("compartir").onclick = function(){
+  generar(function(blob, nombre){
+    try { navigator.share({ files: [new File([blob], nombre, { type: "image/png" })], title: "Mi amigo invisible" }).catch(function(){}); } catch(e){}
   });
 };
 
